@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareFlow — Hospital Bed &amp; Admission Guide</title>
+  <style>
+    :root {
+      --bg: #f3f8fb;
+      --surface: #ffffff;
+      --border: #dce7ef;
+      --text: #152536;
+      --muted: #4f667a;
+      --teal: #0f766e;
+      --teal-light: #14b8a6;
+      --sky: #0284c7;
+      --violet: #6d28d9;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --emerald: #059669;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 8% 4%, rgba(20, 184, 166, 0.14), transparent 34%),
+        radial-gradient(circle at 92% 8%, rgba(14, 165, 233, 0.14), transparent 36%),
+        radial-gradient(circle at 50% 95%, rgba(109, 40, 217, 0.06), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 20px 64px;
+    }
+
+    /* Sticky Glass Navbar */
+    header {
+      position: sticky;
+      top: 12px;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 18px;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(220, 231, 239, 0.9);
+      border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(21, 37, 54, 0.06);
+      margin-bottom: 26px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--teal), var(--sky));
+      color: #fff;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 6px 14px rgba(2, 132, 199, 0.25);
+    }
+    .brand-title { font-weight: 700; font-size: 15px; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    nav a:hover { color: var(--text); }
+
+    .btn-primary {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--teal), var(--sky));
+      color: #fff !important;
+      padding: 10px 18px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(15, 118, 110, 0.22);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(15, 118, 110, 0.28);
+    }
+
+    .btn-outline {
+      display: inline-block;
+      background: var(--surface);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .btn-outline:hover {
+      background: #eef6fa;
+      transform: translateY(-2px);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: 0 6px 24px rgba(21, 37, 54, 0.05);
+      margin-bottom: 24px;
+    }
+
+    .hover-lift {
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .hover-lift:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(21, 37, 54, 0.08);
+    }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 28px;
+      align-items: center;
+      background:
+        radial-gradient(circle at 12% 15%, rgba(20, 184, 166, 0.12), transparent 45%),
+        radial-gradient(circle at 88% 20%, rgba(2, 132, 199, 0.12), transparent 45%),
+        linear-gradient(135deg, #f3fdfa 0%, #ffffff 55%, #f0f9ff 100%);
+    }
+    @media (max-width: 840px) { .hero { grid-template-columns: 1fr; } }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #065f46;
+      background: #d1fae5;
+      border: 1px solid #a7f3d0;
+      border-radius: 999px;
+      padding: 6px 13px;
+      margin-bottom: 14px;
+    }
+    .dot {
+      position: relative;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+    .dot::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: var(--emerald);
+      animation: pulseRing 2.2s infinite;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      75% { transform: scale(1.8); opacity: 0; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: 34px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .grad-text {
+      background: linear-gradient(120deg, var(--teal), var(--sky));
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+    h2 {
+      margin: 0 0 6px;
+      font-size: 19px;
+    }
+    .lead {
+      margin: 0 0 20px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .trust-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 9px;
+    }
+
+    /* Pulse Card */
+    .pulse-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 10px 26px rgba(15, 118, 110, 0.08);
+      animation: floatSlow 5.5s ease-in-out infinite;
+    }
+    .pulse-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .beds-badge {
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+    .gauge-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .mini-stat {
+      border-radius: 12px;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+    }
+    .mini-stat.teal { background: #f0fdfa; border-color: #99f6e4; }
+    .mini-stat.violet { background: #f5f3ff; border-color: #ddd6fe; }
+    .mini-stat .label { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .mini-stat .val { font-size: 19px; font-weight: 700; margin-top: 2px; }
+
+    /* Role Switcher */
+    .role-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .role-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .role-btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .role-btn.active {
+      background: linear-gradient(135deg, var(--teal), var(--sky));
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.2);
+    }
+    .role-tip {
+      background: linear-gradient(120deg, #f0fdfa, #f0f9ff);
+      border: 1px solid #bae6fd;
+      border-radius: 14px;
+      padding: 15px 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Ward Comfort */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .slider-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 12px;
+    }
+    .banner {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .banner.ok {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+    .ward-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 900px) { .ward-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 540px) { .ward-grid { grid-template-columns: 1fr; } }
+
+    .ward {
+      border-radius: 15px;
+      padding: 16px;
+      border: 1px solid var(--border);
+    }
+    .ward.icu { background: #fff1f2; border-color: #fecdd3; border-left: 4px solid var(--rose); }
+    .ward.er { background: #fffbeb; border-color: #fde68a; border-left: 4px solid var(--amber); }
+    .ward.med { background: #f0f9ff; border-color: #bae6fd; border-left: 4px solid var(--sky); }
+    .ward.surg { background: #f0fdfa; border-color: #99f6e4; border-left: 4px solid var(--teal); }
+    .ward-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .badge.danger { color: #9f1239; background: #ffe4e6; }
+    .badge.warn { color: #92400e; background: #fef3c7; }
+    .badge.ok { color: #065f46; background: #d1fae5; }
+    .bar-bg {
+      height: 9px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+    }
+    .ward-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Safeguards */
+    .safeguard-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 760px) { .safeguard-grid { grid-template-columns: 1fr; } }
+    .safeguard {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .safeguard.s-sky { border-top: 4px solid var(--sky); }
+    .safeguard.s-amber { border-top: 4px solid var(--amber); }
+    .safeguard.s-violet { border-top: 4px solid var(--violet); }
+    .safeguard h3 { margin: 0 0 6px; font-size: 14px; }
+    .safeguard p { margin: 0; font-size: 12.5px; color: var(--muted); }
+
+    /* Steps */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+    @media (max-width: 720px) { .steps { grid-template-columns: 1fr; } }
+    .step {
+      border-radius: 14px;
+      padding: 15px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+    }
+    .step.s1 { background: #f0fdfa; border-color: #99f6e4; }
+    .step.s2 { background: #f0f9ff; border-color: #bae6fd; }
+    .step.s3 { background: #f5f3ff; border-color: #ddd6fe; }
+    .step-num {
+      display: inline-flex;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      align-items: center;
+      justify-content: center;
+      margin-right: 7px;
+    }
+    .step p { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+
+    pre {
+      background: #102027;
+      color: #e2f3f0;
+      padding: 16px 18px;
+      border-radius: 14px;
+      overflow-x: auto;
+      font-size: 13px;
+      margin: 10px 0 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">♥</div>
+        <div>
+          <div class="brand-title">CareFlow Bed &amp; Patient Guide</div>
+          <div class="brand-sub">Calm daily check-ins for hospital teams</div>
+        </div>
+      </div>
+      <nav>
+        <a href="#role-helper">Quick Guide</a>
+        <a href="#capacity">Ward Check</a>
+        <a href="#safeguards">Stay Audits</a>
+        <a href="#launch" class="btn-primary">Launch App</a>
+      </nav>
+    </header>
+
+    <section class="card hero">
+      <div>
+        <div class="pill"><span class="dot"></span> Safe sample space • Accurate ALOS &amp; Peak Load Tracking</div>
+        <h1>A <span class="grad-text">calmer, brighter</span> way to manage beds and patient flow.</h1>
+        <p class="lead">
+          See live bed openings across ICU, Emergency, Medical, and Surgical wards, spot peak load days by department and month, and trust every average with built-in checks for same-day discharges, open charts, and overlapping stays.
+        </p>
+        <div class="actions">
+          <a href="#capacity" class="btn-primary">Explore Live Ward Preview</a>
+          <a href="#launch" class="btn-outline">3 Easy Steps to Start</a>
+        </div>
+        <div class="trust-chips">
+          <span class="chip">✓ Same-Day Discharges</span>
+          <span class="chip">✓ Missing Date Audits</span>
+          <span class="chip">✓ Overlap Deduplication</span>
+        </div>
+      </div>
+
+      <div class="pulse-card">
+        <div class="pulse-top">
+          <span>Hospital Capacity Pulse</span>
+          <span class="beds-badge">135 Staffed Beds</span>
+        </div>
+        <div class="gauge-row">
+          <svg width="92" height="92" viewBox="0 0 100 100" style="flex-shrink:0;">
+            <circle cx="50" cy="50" r="40" fill="none" stroke="#e2e8f0" stroke-width="10" />
+            <circle
+              cx="50" cy="50" r="40" fill="none"
+              stroke="url(#gGrad)" stroke-width="10" stroke-linecap="round"
+              stroke-dasharray="251.2" stroke-dashoffset="52"
+              transform="rotate(-90 50 50)"
+            />
+            <defs>
+              <linearGradient id="gGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0f766e" />
+                <stop offset="100%" stop-color="#0284c7" />
+              </linearGradient>
+            </defs>
+            <text x="50" y="55" text-anchor="middle" fill="#152536" font-size="18" font-weight="700">79%</text>
+          </svg>
+          <div style="font-size: 13px;">
+            <div style="font-weight: 700; font-size: 15px;">107 Patients in Care</div>
+            <div style="color: var(--emerald); font-weight: 600; font-size: 12px;">28 beds open right now</div>
+            <div style="color: var(--muted); font-size: 12px; margin-top: 2px;">Weighted occupancy &amp; intraday peak tracked cleanly</div>
+          </div>
+        </div>
+        <div class="mini-grid">
+          <div class="mini-stat teal">
+            <div class="label">Completed ALOS</div>
+            <div class="val" style="color: var(--teal);">4.2 days</div>
+          </div>
+          <div class="mini-stat violet">
+            <div class="label">Bed Turnover</div>
+            <div class="val" style="color: var(--violet);">12.4x</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="role-helper" class="card">
+      <div class="role-row">
+        <div>
+          <h2>Pick your perspective — feel right at home</h2>
+          <div style="font-size: 12px; color: var(--muted);">Choose your role to see the most helpful place to begin.</div>
+        </div>
+        <div class="role-btns">
+          <button type="button" class="role-btn active" data-role="nurse">Ward / Charge Nurse</button>
+          <button type="button" class="role-btn" data-role="coordinator">Bed Coordinator</button>
+          <button type="button" class="role-btn" data-role="manager">Hospital Lead</button>
+        </div>
+      </div>
+      <div id="roleTip" class="role-tip"></div>
+    </section>
+
+    <section id="capacity" class="card">
+      <div class="section-head">
+        <div>
+          <h2>Ward Comfort &amp; Peak Load Preview</h2>
+          <div style="font-size: 12px; color: var(--muted);">Adjust the comfort slider to see which units get a gentle heads-up</div>
+        </div>
+        <label class="slider-pill">
+          Heads-up at: <span id="tVal" style="color: var(--teal);">85%</span>
+          <input id="tSlider" type="range" min="65" max="95" step="5" value="85" />
+        </label>
+      </div>
+      <div id="banner" class="banner"></div>
+      <div id="wardGrid" class="ward-grid"></div>
+    </section>
+
+    <section id="safeguards" class="safeguard-grid">
+      <div class="safeguard s-sky hover-lift">
+        <h3 style="color: var(--sky);">Same-Day Discharges</h3>
+        <p>Patients admitted and discharged on the same calendar date are captured in intraday peak demand and turnover, while overnight-only ALOS stays transparent.</p>
+      </div>
+      <div class="safeguard s-amber hover-lift">
+        <h3 style="color: var(--amber);">Missing Discharge Dates</h3>
+        <p>Open charts are excluded from completed ALOS so averages stay accurate, and stays open longer than 30 days are flagged for gentle closure review.</p>
+      </div>
+      <div class="safeguard s-violet hover-lift">
+        <h3 style="color: var(--violet);">Overlapping Stays</h3>
+        <p>Duplicate or overlapping admissions for the same patient ID are caught in Stay Audits and deduplicated so one patient never counts as two beds.</p>
+      </div>
+    </section>
+
+    <section id="launch" class="card">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+        <div>
+          <h2>3 calm steps to open the full Streamlit dashboard</h2>
+          <div style="font-size: 12px; color: var(--muted);">Runs locally with safe sample data—click around freely and reset anytime.</div>
+        </div>
+        <button id="copyBtn" class="btn-outline" type="button">Copy Commands</button>
+      </div>
+      <div class="steps">
+        <div class="step s1">
+          <strong><span class="step-num" style="background: var(--teal);">1</span>Open PowerShell</strong>
+          <p>Step into your <code>HCL project</code> folder and create a clean Python environment.</p>
+        </div>
+        <div class="step s2">
+          <strong><span class="step-num" style="background: var(--sky);">2</span>Install Packages Once</strong>
+          <p>Install Streamlit and Plotly so all interactive charts and tabs load smoothly.</p>
+        </div>
+        <div class="step s3">
+          <strong><span class="step-num" style="background: var(--violet);">3</span>Explore Comfortably</strong>
+          <p>Review peak load days, audit stays, or admit/discharge patients in SQLite.</p>
+        </div>
+      </div>
+      <pre id="cmds">cd "c:\Users\shrij\OneDrive\Desktop\HCL project"
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\streamlit run app.py</pre>
+    </section>
+  </div>
+
+  <script>
+    const roleTips = {
+      nurse: {
+        title: "For Ward & Charge Nurses",
+        body: "Start on <strong>Occupancy &amp; Peak Load Days</strong> to check open beds in your unit, then use <strong>Live Bed Management</strong> whenever someone arrives or heads home."
+      },
+      coordinator: {
+        title: "For Bed Coordinators",
+        body: "Use the <strong>Heads-Up Banner</strong> and <strong>Peak Load Days</strong> table to spot high-pressure days by department and month before afternoon transfers build up."
+      },
+      manager: {
+        title: "For Hospital Leads &amp; Analysts",
+        body: "Inspect <strong>Completed ALOS</strong>, <strong>Weighted Monthly Occupancy</strong>, and the <strong>Stay Audits &amp; Data Quality</strong> tab for same-day, missing-discharge, and overlapping-stay insights."
+      }
+    };
+
+    const roleBtns = document.querySelectorAll(".role-btn");
+    const roleTip = document.getElementById("roleTip");
+
+    function selectRole(key) {
+      roleBtns.forEach((b) => b.classList.toggle("active", b.dataset.role === key));
+      const t = roleTips[key];
+      roleTip.innerHTML = `<strong style="color:var(--text);display:block;margin-bottom:4px;">${t.title}</strong>${t.body}`;
+    }
+
+    roleBtns.forEach((b) => b.addEventListener("click", () => selectRole(b.dataset.role)));
+    selectRole("nurse");
+
+    const wards = [
+      { name: "ICU", cls: "icu", occupied: 13, staffed: 15, alos: "5.4 d", peak: "100% peak", unit: "Critical Care", color: "#e11d48" },
+      { name: "Emergency", cls: "er", occupied: 17, staffed: 20, alos: "1.6 d", peak: "95% peak", unit: "Acute Triage", color: "#d97706" },
+      { name: "Medical", cls: "med", occupied: 47, staffed: 60, alos: "4.6 d", peak: "92% peak", unit: "General Wards", color: "#0284c7" },
+      { name: "Surgical", cls: "surg", occupied: 30, staffed: 40, alos: "3.7 d", peak: "88% peak", unit: "Post-Op Care", color: "#0f766e" }
+    ];
+
+    const slider = document.getElementById("tSlider");
+    const tVal = document.getElementById("tVal");
+    const banner = document.getElementById("banner");
+    const wardGrid = document.getElementById("wardGrid");
+
+    function render() {
+      const th = Number(slider.value);
+      tVal.textContent = th + "%";
+      const busy = [];
+
+      wardGrid.innerHTML = wards.map((w) => {
+        const pct = Math.round((w.occupied / w.staffed) * 1000) / 10;
+        const free = w.staffed - w.occupied;
+        const isBusy = pct >= th;
+        const isWarm = !isBusy && pct >= th - 10;
+        if (isBusy) busy.push(`${w.name} (${pct}%)`);
+
+        const badgeCls = isBusy ? "danger" : isWarm ? "warn" : "ok";
+        const label = isBusy ? "Needs Support" : isWarm ? "Getting Busy" : "Comfortable";
+        const fillColor = isBusy ? "#e11d48" : isWarm ? "#d97706" : w.color;
+        return `
+          <div class="ward ${w.cls} hover-lift">
+            <div class="ward-top">
+              <div>
+                <div style="font-weight:700;font-size:14px;">${w.name}</div>
+                <div style="font-size:12px;color:var(--muted);">${w.unit}</div>
+              </div>
+              <span class="badge ${badgeCls}">${label}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;">
+              <strong style="font-size:22px;">${pct}%</strong>
+              <span style="font-size:12px;color:var(--muted);">${w.occupied}/${w.staffed} beds</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100, pct)}%;background:${fillColor};"></div></div>
+            <div class="ward-meta"><span>${free} open</span><span>ALOS ${w.alos} · ${w.peak}</span></div>
+          </div>
+        `;
+      }).join("");
+
+      if (busy.length) {
+        banner.className = "banner";
+        banner.innerHTML = `<span>Gentle Heads-Up (&ge; ${th}%): ${busy.join(", ")} could use extra discharge planning today.</span><span>${busy.length} unit(s)</span>`;
+      } else {
+        banner.className = "banner ok";
+        banner.innerHTML = `<span>Every unit has comfortable breathing room below ${th}%.</span><span>All clear</span>`;
+      }
+    }
+
+    slider.addEventListener("input", render);
+    render();
+
+    const copyBtn = document.getElementById("copyBtn");
+    const cmds = document.getElementById("cmds");
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(cmds.textContent);
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => (copyBtn.textContent = "Copy Commands"), 1800);
+      } catch {
+        copyBtn.textContent = "Select & Copy";
+      }
+    });
+  </script>
+</body>
+</html>
